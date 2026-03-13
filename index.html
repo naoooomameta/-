@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Platon 講師評価アセスメント</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;600;700;900&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg-primary: #f5f6f8;
+  --bg-secondary: #ffffff;
+  --bg-card: #ffffff;
+  --bg-card-hover: #f0f1f5;
+  --bg-input: #f0f1f5;
+  --border: #dfe1e8;
+  --border-light: #e8eaef;
+  --text-primary: #1a1d2e;
+  --text-secondary: #555972;
+  --text-muted: #8b8fa6;
+  --accent-blue: #3b6de6;
+  --accent-blue-dim: rgba(59,109,230,0.08);
+  --accent-green: #1a9a6e;
+  --accent-green-dim: rgba(26,154,110,0.08);
+  --accent-amber: #c47d08;
+  --accent-amber-dim: rgba(196,125,8,0.08);
+  --accent-red: #d93535;
+  --accent-red-dim: rgba(217,53,53,0.08);
+  --accent-purple: #7c5cbf;
+  --accent-purple-dim: rgba(124,92,191,0.08);
+  --accent-cyan: #0e8fa0;
+  --rank-s: #b8860b;
+  --rank-a: #1a9a6e;
+  --rank-b: #3b6de6;
+  --rank-c: #d06210;
+  --rank-d: #d93535;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --radius-lg: 14px;
+  --shadow: 0 2px 12px rgba(0,0,0,0.06);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Noto Sans JP', 'IBM Plex Sans', sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #c8cad4; border-radius: 3px; }
+
+/* Header */
+.header {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(255,255,255,0.88);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 32px;
+  height: 64px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.header-logo {
+  display: flex; align-items: center; gap: 14px;
+}
+.header-logo .logo-mark {
+  width: 36px; height: 36px;
+  background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+  border-radius: 8px;
+  display: grid; place-items: center;
+  font-family: 'IBM Plex Mono', monospace;
+  font-weight: 700; font-size: 16px; color: #fff;
+}
+.header-logo h1 {
+  font-size: 16px; font-weight: 600; letter-spacing: 0.02em;
+}
+.header-logo h1 span { color: var(--text-muted); font-weight: 400; margin-left: 8px; font-size: 13px; }
+.header-meta {
+  display: flex; align-items: center; gap: 20px;
+  font-size: 13px; color: var(--text-secondary);
+}
+.header-meta .access-badge {
+  background: var(--accent-blue-dim);
+  color: var(--accent-blue);
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 11px; font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+/* Tab Navigation */
+.tab-nav {
+  display: flex; gap: 2px;
+  padding: 16px 32px 0;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-primary);
+}
+.tab-btn {
+  padding: 10px 22px 14px;
+  font-size: 13px; font-weight: 500;
+  color: var(--text-muted);
+  background: none; border: none;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s;
+  font-family: inherit;
+  letter-spacing: 0.01em;
+}
+.tab-btn:hover { color: var(--text-secondary); }
+.tab-btn.active {
+  color: var(--accent-blue);
+  border-bottom-color: var(--accent-blue);
+}
+
+/* Main Content */
+.main { padding: 28px 32px 60px; max-width: 1400px; margin: 0 auto; }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* Cards */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  margin-bottom: 20px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+}
+.card-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 20px;
+}
+.card-title {
+  font-size: 15px; font-weight: 600;
+  display: flex; align-items: center; gap: 10px;
+}
+.card-title .icon {
+  width: 28px; height: 28px; border-radius: 7px;
+  display: grid; place-items: center; font-size: 14px;
+}
+.card-subtitle { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+
+/* Survey Preview */
+.survey-section { margin-bottom: 24px; }
+.survey-q-num {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px; font-weight: 500;
+  color: var(--accent-blue);
+  margin-bottom: 6px;
+  letter-spacing: 0.06em;
+}
+.survey-q-text {
+  font-size: 14px; font-weight: 500; margin-bottom: 12px;
+  line-height: 1.7;
+}
+.survey-q-desc {
+  font-size: 12px; color: var(--text-muted); margin-bottom: 10px;
+  line-height: 1.6;
+}
+.scale-row {
+  display: flex; gap: 8px; align-items: center;
+}
+.scale-btn {
+  width: 44px; height: 44px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-input);
+  color: var(--text-secondary);
+  font-size: 14px; font-weight: 600;
+  cursor: pointer; transition: all 0.2s;
+  font-family: 'IBM Plex Mono', monospace;
+}
+.scale-btn:hover {
+  border-color: var(--accent-blue);
+  background: var(--accent-blue-dim);
+  color: var(--accent-blue);
+}
+.scale-btn.selected {
+  border-color: var(--accent-blue);
+  background: var(--accent-blue);
+  color: #fff;
+}
+.scale-labels {
+  display: flex; justify-content: space-between;
+  font-size: 11px; color: var(--text-muted);
+  margin-top: 6px; padding: 0 4px;
+  width: 252px;
+}
+.textarea-preview {
+  width: 100%; min-height: 80px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-family: inherit;
+  resize: vertical;
+}
+.textarea-preview:focus {
+  outline: none;
+  border-color: var(--accent-blue);
+}
+
+/* Criteria Table */
+.criteria-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.criteria-table th {
+  text-align: left;
+  font-size: 11px; font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.criteria-table td {
+  padding: 14px 16px;
+  font-size: 13px;
+  border-bottom: 1px solid rgba(0,0,0,0.06);
+  vertical-align: top;
+  line-height: 1.7;
+}
+.criteria-table tr:last-child td { border-bottom: none; }
+
+.rank-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px;
+  border-radius: 8px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-weight: 700; font-size: 16px;
+}
+.rank-S { background: rgba(184,134,11,0.1); color: var(--rank-s); }
+.rank-A { background: rgba(26,154,110,0.1); color: var(--rank-a); }
+.rank-B { background: rgba(59,109,230,0.1); color: var(--rank-b); }
+.rank-C { background: rgba(208,98,16,0.1); color: var(--rank-c); }
+.rank-D { background: rgba(217,53,53,0.1); color: var(--rank-d); }
+
+.rank-badge-sm {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 26px; height: 26px; border-radius: 6px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-weight: 700; font-size: 12px;
+}
+.score-bar-bg {
+  height: 6px; background: var(--bg-input);
+  border-radius: 3px; overflow: hidden;
+  flex: 1;
+}
+.score-bar-fill {
+  height: 100%; border-radius: 3px;
+  transition: width 0.6s cubic-bezier(0.22,1,0.36,1);
+}
+
+/* Dashboard Grid */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.stat-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+}
+.stat-label {
+  font-size: 11px; color: var(--text-muted);
+  font-weight: 500; letter-spacing: 0.04em;
+  margin-bottom: 8px;
+}
+.stat-value {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 28px; font-weight: 700;
+}
+.stat-sub {
+  font-size: 12px; color: var(--text-secondary);
+  margin-top: 4px;
+  display: flex; align-items: center; gap: 4px;
+}
+.stat-up { color: var(--accent-green); }
+.stat-down { color: var(--accent-red); }
+
+/* Instructor Table */
+.instructor-table {
+  width: 100%; border-collapse: separate; border-spacing: 0;
+}
+.instructor-table th {
+  text-align: left; font-size: 11px; font-weight: 600;
+  color: var(--text-muted); text-transform: uppercase;
+  letter-spacing: 0.08em; padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+.instructor-table td {
+  padding: 14px; font-size: 13px;
+  border-bottom: 1px solid rgba(0,0,0,0.05);
+  white-space: nowrap;
+}
+.instructor-table tr {
+  cursor: pointer; transition: background 0.15s;
+}
+.instructor-table tbody tr:hover {
+  background: var(--bg-card-hover);
+}
+.instructor-name {
+  font-weight: 600; display: flex; align-items: center; gap: 10px;
+}
+.instructor-avatar {
+  width: 32px; height: 32px; border-radius: 50%;
+  display: grid; place-items: center;
+  font-size: 13px; font-weight: 700; color: #fff;
+  flex-shrink: 0;
+}
+.subject-tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 11px; font-weight: 500;
+  background: var(--accent-blue-dim);
+  color: var(--accent-blue);
+  margin: 1px 2px;
+}
+.trend-indicator {
+  display: flex; align-items: center; gap: 3px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px; font-weight: 500;
+}
+
+/* Chart Container */
+.chart-container {
+  position: relative;
+  height: 260px;
+  margin: 16px 0;
+}
+.chart-container canvas { width: 100% !important; }
+
+/* Detail Panel */
+.detail-panel {
+  position: fixed; top: 0; right: -520px;
+  width: 520px; height: 100vh;
+  background: var(--bg-secondary);
+  border-left: 1px solid var(--border);
+  z-index: 200;
+  transition: right 0.35s cubic-bezier(0.22,1,0.36,1);
+  overflow-y: auto;
+  box-shadow: -8px 0 40px rgba(0,0,0,0.12);
+}
+.detail-panel.open { right: 0; }
+.detail-panel-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.2);
+  z-index: 199;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.3s;
+}
+.detail-panel-overlay.open { opacity: 1; pointer-events: auto; }
+.detail-header {
+  padding: 24px 28px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.detail-close {
+  width: 32px; height: 32px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--bg-card);
+  color: var(--text-secondary); cursor: pointer;
+  display: grid; place-items: center; font-size: 16px;
+  transition: all 0.15s;
+}
+.detail-close:hover { border-color: var(--accent-red); color: var(--accent-red); }
+.detail-body { padding: 24px 28px; }
+.detail-score-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 12px; margin: 16px 0;
+}
+.detail-score-item {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+}
+.detail-score-label {
+  font-size: 11px; color: var(--text-muted);
+  margin-bottom: 6px;
+}
+.detail-score-value {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 22px; font-weight: 700;
+}
+.detail-section-title {
+  font-size: 13px; font-weight: 600;
+  margin: 24px 0 12px;
+  display: flex; align-items: center; gap: 8px;
+}
+.comment-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  margin-bottom: 10px;
+  font-size: 13px; line-height: 1.7;
+  color: var(--text-secondary);
+}
+.comment-meta {
+  font-size: 11px; color: var(--text-muted);
+  margin-top: 8px;
+  display: flex; justify-content: space-between;
+}
+
+/* Action Suggestions */
+.action-card {
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  font-size: 13px; line-height: 1.6;
+  border: 1px solid;
+}
+.action-improve {
+  background: var(--accent-amber-dim);
+  border-color: rgba(196,125,8,0.3);
+  color: var(--accent-amber);
+}
+.action-reward {
+  background: var(--accent-green-dim);
+  border-color: rgba(26,154,110,0.3);
+  color: var(--accent-green);
+}
+
+/* Filter Bar */
+.filter-bar {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 20px; flex-wrap: wrap;
+}
+.filter-select {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 14px;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-family: inherit;
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238b8da0' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 32px;
+}
+.filter-select:focus { outline: none; border-color: var(--accent-blue); }
+
+.search-input {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 14px;
+  color: var(--text-primary);
+  font-size: 13px; font-family: inherit;
+  width: 220px;
+}
+.search-input:focus { outline: none; border-color: var(--accent-blue); }
+.search-input::placeholder { color: var(--text-muted); }
+
+/* Two Column Layout */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+
+/* Divider */
+.divider {
+  height: 1px; background: var(--border);
+  margin: 20px 0;
+}
+
+/* Animation */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-in { animation: fadeIn 0.4s ease forwards; }
+
+/* Responsive */
+@media (max-width: 1100px) {
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .two-col, .three-col { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) {
+  .header { padding: 0 16px; }
+  .tab-nav { padding: 12px 16px 0; overflow-x: auto; }
+  .main { padding: 20px 16px; }
+  .stats-grid { grid-template-columns: 1fr; }
+  .detail-panel { width: 100%; right: -100%; }
+}
+
+/* Export Button */
+.btn-export {
+  padding: 8px 18px;
+  background: var(--accent-blue);
+  color: #fff;
+  border: none; border-radius: var(--radius-sm);
+  font-size: 12px; font-weight: 600;
+  cursor: pointer; font-family: inherit;
+  transition: all 0.2s;
+  letter-spacing: 0.02em;
+}
+.btn-export:hover { background: #2d5bc9; }
+
+/* Pending badge */
+.pending-badge {
+  background: var(--border);
+  color: var(--text-muted);
+  padding: 3px 10px; border-radius: 20px;
+  font-size: 11px; font-weight: 500;
+}
+
+/* Info callout */
+.info-callout {
+  background: var(--accent-blue-dim);
+  border: 1px solid rgba(74,125,255,0.2);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  margin-bottom: 24px;
+  font-size: 13px; line-height: 1.7;
+  color: var(--accent-blue);
+}
+.info-callout strong { font-weight: 600; }
+
+/* Rank Distribution */
+.rank-dist-row {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 10px;
+}
+.rank-dist-label { width: 36px; text-align: center; }
+.rank-dist-bar {
+  flex: 1; height: 28px; background: var(--bg-input);
+  border-radius: 4px; overflow: hidden; position: relative;
+}
+.rank-dist-fill {
+  height: 100%; border-radius: 4px;
+  transition: width 0.8s cubic-bezier(0.22,1,0.36,1);
+  display: flex; align-items: center;
+  padding-left: 10px;
+  font-size: 12px; font-weight: 600; color: #fff;
+}
+.rank-dist-count {
+  width: 40px; text-align: right;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px; color: var(--text-secondary);
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-logo">
+    <div class="logo-mark">P</div>
+    <h1>Platon<span>講師評価アセスメント</span></h1>
+  </div>
+  <div class="header-meta">
+    <span class="access-badge">運営限定</span>
+    <span id="currentDate"></span>
+  </div>
+</header>
+
+<nav class="tab-nav">
+  <button class="tab-btn active" data-tab="survey" onclick="switchTab('survey')">📋 アンケート設計</button>
+  <button class="tab-btn" data-tab="criteria" onclick="switchTab('criteria')">📊 評価基準</button>
+  <button class="tab-btn" data-tab="dashboard" onclick="switchTab('dashboard')">📈 ダッシュボード</button>
+  <button class="tab-btn" data-tab="instructors" onclick="switchTab('instructors')">👤 講師一覧</button>
+</nav>
+
+<main class="main">
+
+  <!-- ==================== TAB 1: SURVEY DESIGN ==================== -->
+  <section id="tab-survey" class="tab-content active animate-in">
+    <div class="info-callout">
+      <strong>📋 講師満足度アンケート</strong><br>
+      授業終了後に生徒へ配布するアンケートです。回答は運営陣のみが閲覧でき、講師には直接開示されません。<br>
+      回答所要時間：約2〜3分 ｜ 配布タイミング：各授業終了直後
+    </div>
+
+    <div class="two-col">
+      <div>
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">
+                <div class="icon" style="background:var(--accent-blue-dim);color:var(--accent-blue);">Q</div>
+                定量評価項目（5段階）
+              </div>
+              <div class="card-subtitle">各項目 1（不満）〜 5（非常に満足）で回答</div>
+            </div>
+          </div>
+
+          <div class="survey-section">
+            <div class="survey-q-num">Q1</div>
+            <div class="survey-q-text">授業の分かりやすさ</div>
+            <div class="survey-q-desc">説明は理解しやすかったですか？例え話や図を交えた解説は適切でしたか？</div>
+            <div class="scale-row">
+              <button class="scale-btn">1</button>
+              <button class="scale-btn">2</button>
+              <button class="scale-btn">3</button>
+              <button class="scale-btn selected">4</button>
+              <button class="scale-btn">5</button>
+            </div>
+            <div class="scale-labels"><span>不満</span><span>非常に満足</span></div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="survey-section">
+            <div class="survey-q-num">Q2</div>
+            <div class="survey-q-text">授業の進行ペース</div>
+            <div class="survey-q-desc">あなたの理解度に合ったペースで授業が進みましたか？</div>
+            <div class="scale-row">
+              <button class="scale-btn">1</button>
+              <button class="scale-btn">2</button>
+              <button class="scale-btn">3</button>
+              <button class="scale-btn">4</button>
+              <button class="scale-btn selected">5</button>
+            </div>
+            <div class="scale-labels"><span>不満</span><span>非常に満足</span></div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="survey-section">
+            <div class="survey-q-num">Q3</div>
+            <div class="survey-q-text">質問への対応力</div>
+            <div class="survey-q-desc">質問や疑問に対して、丁寧かつ的確に回答してくれましたか？</div>
+            <div class="scale-row">
+              <button class="scale-btn">1</button>
+              <button class="scale-btn">2</button>
+              <button class="scale-btn">3</button>
+              <button class="scale-btn selected">4</button>
+              <button class="scale-btn">5</button>
+            </div>
+            <div class="scale-labels"><span>不満</span><span>非常に満足</span></div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="survey-section">
+            <div class="survey-q-num">Q4</div>
+            <div class="survey-q-text">学習意欲の向上</div>
+            <div class="survey-q-desc">この授業を受けて、もっと勉強したいと思えましたか？</div>
+            <div class="scale-row">
+              <button class="scale-btn">1</button>
+              <button class="scale-btn">2</button>
+              <button class="scale-btn">3</button>
+              <button class="scale-btn selected">4</button>
+              <button class="scale-btn">5</button>
+            </div>
+            <div class="scale-labels"><span>不満</span><span>非常に満足</span></div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="survey-section">
+            <div class="survey-q-num">Q5</div>
+            <div class="survey-q-text">時間管理・準備</div>
+            <div class="survey-q-desc">授業は時間通りに始まり、計画的に進められていましたか？</div>
+            <div class="scale-row">
+              <button class="scale-btn">1</button>
+              <button class="scale-btn">2</button>
+              <button class="scale-btn selected">3</button>
+              <button class="scale-btn">4</button>
+              <button class="scale-btn">5</button>
+            </div>
+            <div class="scale-labels"><span>不満</span><span>非常に満足</span></div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="survey-section">
+            <div class="survey-q-num">Q6</div>
+            <div class="survey-q-text">総合満足度</div>
+            <div class="survey-q-desc">今回の授業全体を通して、どの程度満足していますか？</div>
+            <div class="scale-row">
+              <button class="scale-btn">1</button>
+              <button class="scale-btn">2</button>
+              <button class="scale-btn">3</button>
+              <button class="scale-btn">4</button>
+              <button class="scale-btn selected">5</button>
+            </div>
+            <div class="scale-labels"><span>不満</span><span>非常に満足</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">
+                <div class="icon" style="background:var(--accent-purple-dim);color:var(--accent-purple);">✎</div>
+                定性評価項目（自由記述）
+              </div>
+              <div class="card-subtitle">生徒の声を直接収集し、改善・評価に活用</div>
+            </div>
+          </div>
+
+          <div class="survey-section">
+            <div class="survey-q-num">Q7</div>
+            <div class="survey-q-text">良かった点</div>
+            <div class="survey-q-desc">今回の授業で特に良かった点を教えてください。</div>
+            <textarea class="textarea-preview" placeholder="（例）苦手だった微分の概念を、グラフを使って丁寧に教えてもらえた。"></textarea>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="survey-section">
+            <div class="survey-q-num">Q8</div>
+            <div class="survey-q-text">改善してほしい点</div>
+            <div class="survey-q-desc">今後の授業で改善してほしい点があれば教えてください。</div>
+            <textarea class="textarea-preview" placeholder="（例）もう少しゆっくり説明してほしい部分があった。"></textarea>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="survey-section">
+            <div class="survey-q-num">Q9（任意）</div>
+            <div class="survey-q-text">その他コメント</div>
+            <div class="survey-q-desc">講師や授業に関するその他のご意見・ご要望があればご記入ください。</div>
+            <textarea class="textarea-preview" placeholder="（自由にご記入ください）"></textarea>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">
+                <div class="icon" style="background:var(--accent-green-dim);color:var(--accent-green);">⚙</div>
+                運用設計メモ
+              </div>
+            </div>
+          </div>
+          <div style="font-size:13px;line-height:1.8;color:var(--text-secondary);">
+            <strong style="color:var(--text-primary);">配布方法：</strong>Google Forms等で作成し、授業終了後にLINEまたはメールで送付<br><br>
+            <strong style="color:var(--text-primary);">閲覧権限：</strong>回答データは運営陣（Nao・佐野）のみアクセス可。講師には非開示<br><br>
+            <strong style="color:var(--text-primary);">回答促進：</strong>匿名回答可とし、心理的安全性を担保。回答率が低い場合はリマインド送付<br><br>
+            <strong style="color:var(--text-primary);">データ連携：</strong>GASでスプレッドシートに蓄積 → 本ダッシュボードに自動反映<br><br>
+            <strong style="color:var(--text-primary);">評価周期：</strong>月次でランク確定。ただし直近1ヶ月の回答が5件未満の場合は「判定保留」
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: CRITERIA ==================== -->
+  <section id="tab-criteria" class="tab-content">
+    <div class="info-callout">
+      <strong>📊 評価ランク算出ロジック</strong><br>
+      Q1〜Q6の6項目平均スコア（5点満点）を基軸に、回答件数の閾値を加味してランクを確定します。<br>
+      直近1ヶ月の回答が5件未満の場合は「判定保留」とし、不正確なランク付けを防止します。
+    </div>
+
+    <div class="two-col">
+      <div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">ランク定義</div>
+          </div>
+          <table class="criteria-table">
+            <thead>
+              <tr>
+                <th>ランク</th>
+                <th>スコア範囲</th>
+                <th>定義・基準</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><div class="rank-badge rank-S">S</div></td>
+                <td style="font-family:'IBM Plex Mono';font-weight:600;color:var(--rank-s);">4.50 〜 5.00</td>
+                <td>
+                  <strong style="color:var(--text-primary);">エース講師</strong><br>
+                  生徒から極めて高い信頼を得ており、指導品質がトップレベル。報酬引き上げ・優先アサインの対象。
+                </td>
+              </tr>
+              <tr>
+                <td><div class="rank-badge rank-A">A</div></td>
+                <td style="font-family:'IBM Plex Mono';font-weight:600;color:var(--rank-a);">4.00 〜 4.49</td>
+                <td>
+                  <strong style="color:var(--text-primary);">優秀講師</strong><br>
+                  安定して高品質な授業を提供。継続的にSランクを目指す成長支援を行う。
+                </td>
+              </tr>
+              <tr>
+                <td><div class="rank-badge rank-B">B</div></td>
+                <td style="font-family:'IBM Plex Mono';font-weight:600;color:var(--rank-b);">3.50 〜 3.99</td>
+                <td>
+                  <strong style="color:var(--text-primary);">標準講師</strong><br>
+                  基本的な指導水準は満たしている。特定項目の改善で上位ランクが目指せる段階。
+                </td>
+              </tr>
+              <tr>
+                <td><div class="rank-badge rank-C">C</div></td>
+                <td style="font-family:'IBM Plex Mono';font-weight:600;color:var(--rank-c);">3.00 〜 3.49</td>
+                <td>
+                  <strong style="color:var(--text-primary);">改善対象</strong><br>
+                  複数項目で課題あり。運営から具体的な改善指導を実施し、1ヶ月後に再評価。
+                </td>
+              </tr>
+              <tr>
+                <td><div class="rank-badge rank-D">D</div></td>
+                <td style="font-family:'IBM Plex Mono';font-weight:600;color:var(--rank-d);">1.00 〜 2.99</td>
+                <td>
+                  <strong style="color:var(--text-primary);">要対応</strong><br>
+                  生徒満足度が著しく低い。即時面談を実施し、研修プログラムへの参加またはアサイン見直しを検討。
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">ランク別アクション方針</div>
+          </div>
+          <div style="font-size:13px;line-height:1.8;">
+
+            <div class="action-card action-reward">
+              <strong>🏆 Sランク → 報酬UP・優先アサイン</strong><br>
+              時給・コマ単価の引き上げを検討。成績上位・志望校レベルの高い生徒を優先的にアサイン。「エース講師」として社内表彰やプロフィールで訴求。
+            </div>
+
+            <div class="action-card action-reward">
+              <strong>✨ Aランク → 成長支援・段階的報酬UP</strong><br>
+              スコア上位項目を伸ばすフィードバック。年度末に報酬見直しの候補。Sランク到達時のインセンティブを事前に伝達しモチベーション維持。
+            </div>
+
+            <div class="action-card" style="background:var(--accent-blue-dim);border-color:rgba(59,109,230,0.3);color:var(--accent-blue);">
+              <strong>📘 Bランク → ポイント改善フィードバック</strong><br>
+              弱点項目を特定し、具体的な改善提案を実施。例：「Q3（質問対応力）が3.2 → 授業中に質問タイムを設ける」等。次月の再評価でA以上を目標設定。
+            </div>
+
+            <div class="action-card action-improve">
+              <strong>⚠️ Cランク → 改善指導（1ヶ月猶予）</strong><br>
+              運営から面談を実施し、改善計画を策定。1ヶ月後にB以上に改善がなければアサイン数を調整。自由記述コメントを匿名化して共有し、具体的な問題把握を促す。
+            </div>
+
+            <div class="action-card" style="background:var(--accent-red-dim);border-color:rgba(217,53,53,0.3);color:var(--accent-red);">
+              <strong>🚨 Dランク → 即時対応</strong><br>
+              即時面談を実施。研修プログラムへの参加を必須化。改善が見られない場合はアサイン停止を検討。生徒の学習機会を最優先に判断。
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">評価項目ウェイト</div>
+            <div class="card-subtitle">全項目均等配分（各16.7%）</div>
+          </div>
+          <div style="font-size:13px;color:var(--text-secondary);line-height:1.7;">
+            現行は6項目を均等ウェイトで算出。運用開始後、特定項目の重み付け調整も可能です。<br><br>
+            <strong style="color:var(--text-primary);">推奨拡張案：</strong>「総合満足度（Q6）」のウェイトを高めに設定する方式も有効。例：Q1〜Q5を各15%、Q6を25%とすることで、生徒の体感的な総合評価をより重視できます。
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: DASHBOARD ==================== -->
+  <section id="tab-dashboard" class="tab-content">
+    <div class="stats-grid" id="statsGrid"></div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">ランク分布</div>
+          <div class="card-subtitle">現在の講師ランク構成</div>
+        </div>
+        <div id="rankDistribution"></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">月別 平均スコア推移</div>
+        </div>
+        <div class="chart-container">
+          <canvas id="trendChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">項目別 全体平均</div>
+          <div class="card-subtitle">Q1〜Q6の全講師平均スコア</div>
+        </div>
+        <div class="chart-container">
+          <canvas id="categoryChart"></canvas>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">科目別 平均スコア</div>
+        </div>
+        <div class="chart-container">
+          <canvas id="subjectChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: INSTRUCTORS ==================== -->
+  <section id="tab-instructors" class="tab-content">
+    <div class="filter-bar">
+      <select class="filter-select" id="filterRank" onchange="renderInstructorTable()">
+        <option value="all">全ランク</option>
+        <option value="S">Sランク</option>
+        <option value="A">Aランク</option>
+        <option value="B">Bランク</option>
+        <option value="C">Cランク</option>
+        <option value="D">Dランク</option>
+        <option value="pending">判定保留</option>
+      </select>
+      <select class="filter-select" id="filterSubject" onchange="renderInstructorTable()">
+        <option value="all">全科目</option>
+        <option value="英語R">英語R</option>
+        <option value="英語L">英語L</option>
+        <option value="数学1A">数学1A</option>
+        <option value="数学2BC">数学2BC</option>
+        <option value="現代文">現代文</option>
+        <option value="古文">古文</option>
+        <option value="漢文">漢文</option>
+        <option value="日本史">日本史</option>
+        <option value="世界史">世界史</option>
+        <option value="地理">地理</option>
+        <option value="公共">公共</option>
+        <option value="情報">情報</option>
+        <option value="理科基礎">理科基礎</option>
+      </select>
+      <input class="search-input" id="searchInput" placeholder="講師名で検索..." oninput="renderInstructorTable()">
+      <div style="flex:1;"></div>
+      <button class="btn-export" onclick="exportCSV()">📥 CSV出力</button>
+    </div>
+
+    <div class="card" style="padding:0;overflow:hidden;">
+      <table class="instructor-table">
+        <thead>
+          <tr>
+            <th>講師名</th>
+            <th>担当科目</th>
+            <th>ランク</th>
+            <th>平均スコア</th>
+            <th>回答数</th>
+            <th>前月比</th>
+            <th>Q1 分かりやすさ</th>
+            <th>Q2 ペース</th>
+            <th>Q3 質問対応</th>
+            <th>Q4 意欲向上</th>
+            <th>Q5 時間管理</th>
+            <th>Q6 総合</th>
+          </tr>
+        </thead>
+        <tbody id="instructorTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+
+<!-- Detail Side Panel -->
+<div class="detail-panel-overlay" id="detailOverlay" onclick="closeDetail()"></div>
+<div class="detail-panel" id="detailPanel">
+  <div class="detail-header">
+    <div style="display:flex;align-items:center;gap:14px;">
+      <div class="instructor-avatar" id="detailAvatar" style="width:44px;height:44px;font-size:16px;"></div>
+      <div>
+        <div style="font-size:16px;font-weight:600;" id="detailName"></div>
+        <div style="font-size:12px;color:var(--text-muted);" id="detailSubjects"></div>
+      </div>
+    </div>
+    <button class="detail-close" onclick="closeDetail()">✕</button>
+  </div>
+  <div class="detail-body">
+    <div class="detail-score-grid" id="detailScoreGrid"></div>
+    <div class="detail-section-title">📊 項目別スコア</div>
+    <div class="chart-container" style="height:200px;">
+      <canvas id="detailRadarChart"></canvas>
+    </div>
+    <div class="detail-section-title">💬 直近のコメント（匿名）</div>
+    <div id="detailComments"></div>
+    <div class="detail-section-title">📋 推奨アクション</div>
+    <div id="detailActions"></div>
+  </div>
+</div>
+
+<script>
+// ==================== DATA ====================
+const COLORS = {
+  avatars: ['#4a7dff','#a78bfa','#34d399','#f59e0b','#ef4444','#22d3ee','#ec4899','#8b5cf6','#f97316','#06b6d4','#84cc16','#e11d48'],
+};
+
+function getRankColor(rank) {
+  const map = { S:'var(--rank-s)', A:'var(--rank-a)', B:'var(--rank-b)', C:'var(--rank-c)', D:'var(--rank-d)' };
+  return map[rank] || 'var(--text-muted)';
+}
+function getRank(avg, count) {
+  if (count < 5) return '保留';
+  if (avg >= 4.50) return 'S';
+  if (avg >= 4.00) return 'A';
+  if (avg >= 3.50) return 'B';
+  if (avg >= 3.00) return 'C';
+  return 'D';
+}
+
+// Mock instructor data
+const instructors = [
+  { id:1, name:'田中 悠斗', subjects:['英語R','英語L'], scores:{q1:4.8,q2:4.6,q3:4.9,q4:4.7,q5:4.5,q6:4.8}, responses:28, prevAvg:4.62, comments:[
+    {text:'英語の長文読解のコツを分かりやすく教えてくれた。自分でも解けるようになった！',date:'2026-03-10',student:'高2'},
+    {text:'リスニングの練習方法を具体的にアドバイスしてくれて参考になった。',date:'2026-03-08',student:'高3'},
+    {text:'質問にも丁寧に答えてくれるので安心して聞ける。',date:'2026-03-05',student:'高2'}
+  ]},
+  { id:2, name:'佐藤 美咲', subjects:['数学1A','数学2BC'], scores:{q1:4.5,q2:4.3,q3:4.6,q4:4.4,q5:4.2,q6:4.5}, responses:32, prevAvg:4.30, comments:[
+    {text:'公式の成り立ちから説明してくれるので、暗記ではなく理解できた。',date:'2026-03-11',student:'高2'},
+    {text:'もう少し演習の時間が欲しいと感じた。',date:'2026-03-07',student:'高3'}
+  ]},
+  { id:3, name:'山本 健太', subjects:['現代文','古文'], scores:{q1:4.2,q2:4.0,q3:4.3,q4:4.1,q5:3.8,q6:4.1}, responses:22, prevAvg:4.15, comments:[
+    {text:'古文の文法を体系的に整理してくれて助かった。',date:'2026-03-09',student:'高3'},
+    {text:'たまに授業開始が少し遅れることがある。',date:'2026-03-04',student:'高2'}
+  ]},
+  { id:4, name:'鈴木 莉子', subjects:['日本史','世界史'], scores:{q1:4.6,q2:4.7,q3:4.5,q4:4.8,q5:4.6,q6:4.7}, responses:25, prevAvg:4.55, comments:[
+    {text:'歴史の流れをストーリーとして教えてくれるので、暗記しなくても覚えられる。',date:'2026-03-12',student:'高3'},
+    {text:'毎回授業が楽しみ。世界史の面白さに気づけた。',date:'2026-03-06',student:'高2'}
+  ]},
+  { id:5, name:'高橋 翔太', subjects:['数学1A','情報'], scores:{q1:3.8,q2:3.5,q3:3.9,q4:3.6,q5:3.7,q6:3.7}, responses:18, prevAvg:3.85, comments:[
+    {text:'説明は丁寧だが、もう少しテンポよく進めてほしい。',date:'2026-03-10',student:'高2'},
+    {text:'情報の授業は分かりやすかったが、数学は少し難しく感じた。',date:'2026-03-03',student:'高1'}
+  ]},
+  { id:6, name:'伊藤 花音', subjects:['英語R','漢文'], scores:{q1:4.1,q2:4.0,q3:4.2,q4:3.9,q5:4.3,q6:4.1}, responses:20, prevAvg:4.00, comments:[
+    {text:'漢文の句形を整理してくれたのが良かった。',date:'2026-03-11',student:'高3'},
+    {text:'英語Rはもう少し実践的な演習がほしい。',date:'2026-03-05',student:'高2'}
+  ]},
+  { id:7, name:'渡辺 大輝', subjects:['地理','公共'], scores:{q1:3.2,q2:3.4,q3:3.1,q4:3.0,q5:3.3,q6:3.2}, responses:15, prevAvg:3.40, comments:[
+    {text:'地理の用語説明がやや分かりにくかった。',date:'2026-03-09',student:'高2'},
+    {text:'もう少し質問しやすい雰囲気だと嬉しい。',date:'2026-03-02',student:'高3'}
+  ]},
+  { id:8, name:'小林 さくら', subjects:['理科基礎'], scores:{q1:4.4,q2:4.2,q3:4.5,q4:4.3,q5:4.1,q6:4.3}, responses:24, prevAvg:4.20, comments:[
+    {text:'実験の話を交えてくれるので、理科が楽しくなった。',date:'2026-03-10',student:'高1'},
+    {text:'基礎からしっかり教えてくれるので安心。',date:'2026-03-06',student:'高2'}
+  ]},
+  { id:9, name:'加藤 蓮', subjects:['数学2BC'], scores:{q1:3.6,q2:3.4,q3:3.5,q4:3.3,q5:3.8,q6:3.5}, responses:12, prevAvg:3.60, comments:[
+    {text:'解法は教えてくれるが、なぜその方法を使うかの説明がもう少し欲しい。',date:'2026-03-08',student:'高3'}
+  ]},
+  { id:10, name:'中村 陽菜', subjects:['古文','漢文'], scores:{q1:4.7,q2:4.5,q3:4.8,q4:4.6,q5:4.4,q6:4.7}, responses:19, prevAvg:4.50, comments:[
+    {text:'古文の助動詞をゲーム感覚で覚えられる工夫が素晴らしい。',date:'2026-03-12',student:'高2'},
+    {text:'授業が毎回面白い。漢文も好きになった。',date:'2026-03-07',student:'高3'}
+  ]},
+  { id:11, name:'松田 拓海', subjects:['英語L'], scores:{q1:2.8,q2:3.0,q3:2.6,q4:2.5,q5:3.2,q6:2.7}, responses:8, prevAvg:3.10, comments:[
+    {text:'リスニングの教材選びがレベルに合っていない気がする。',date:'2026-03-09',student:'高2'},
+    {text:'質問しても少し素っ気ない対応に感じた。',date:'2026-03-01',student:'高3'}
+  ]},
+  { id:12, name:'木村 結衣', subjects:['現代文','公共'], scores:{q1:4.0,q2:3.9,q3:4.1,q4:3.8,q5:4.0,q6:4.0}, responses:3, prevAvg:null, comments:[
+    {text:'授業のテンポが良く、集中しやすい。',date:'2026-03-11',student:'高2'}
+  ]}
+];
+
+// Enrich data
+instructors.forEach((ins, i) => {
+  const s = ins.scores;
+  ins.avg = +((s.q1+s.q2+s.q3+s.q4+s.q5+s.q6)/6).toFixed(2);
+  ins.rank = getRank(ins.avg, ins.responses);
+  ins.trend = ins.prevAvg ? +(ins.avg - ins.prevAvg).toFixed(2) : null;
+  ins.color = COLORS.avatars[i % COLORS.avatars.length];
+});
+
+// ==================== TAB SWITCHING ====================
+function switchTab(tabId) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  document.querySelector(`[data-tab="${tabId}"]`).classList.add('active');
+  const el = document.getElementById(`tab-${tabId}`);
+  el.classList.add('active','animate-in');
+
+  if (tabId === 'dashboard') renderDashboard();
+  if (tabId === 'instructors') renderInstructorTable();
+}
+
+// ==================== DASHBOARD ====================
+let trendChart, categoryChart, subjectChart, detailRadarChart;
+
+function renderDashboard() {
+  const active = instructors.filter(i => i.rank !== '保留');
+  const totalAvg = (active.reduce((a,i)=>a+i.avg,0)/active.length).toFixed(2);
+  const totalResponses = instructors.reduce((a,i)=>a+i.responses,0);
+  const rankCounts = {S:0,A:0,B:0,C:0,D:0,'保留':0};
+  instructors.forEach(i => rankCounts[i.rank]++);
+  const saPct = active.length ? Math.round((rankCounts.S+rankCounts.A)/active.length*100) : 0;
+
+  document.getElementById('statsGrid').innerHTML = `
+    <div class="stat-card">
+      <div class="stat-label">全体平均スコア</div>
+      <div class="stat-value" style="color:var(--accent-blue);">${totalAvg}</div>
+      <div class="stat-sub">/ 5.00 満点</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">総回答数（今月）</div>
+      <div class="stat-value">${totalResponses}</div>
+      <div class="stat-sub">全${instructors.length}名分</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">S・Aランク率</div>
+      <div class="stat-value" style="color:var(--accent-green);">${saPct}%</div>
+      <div class="stat-sub">${rankCounts.S+rankCounts.A}名 / ${active.length}名（保留除く）</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">要対応（C・D）</div>
+      <div class="stat-value" style="color:var(--accent-red);">${rankCounts.C+rankCounts.D}</div>
+      <div class="stat-sub">名</div>
+    </div>
+  `;
+
+  // Rank Distribution
+  const maxCount = Math.max(...Object.values(rankCounts), 1);
+  const rankColors = {S:'var(--rank-s)',A:'var(--rank-a)',B:'var(--rank-b)',C:'var(--rank-c)',D:'var(--rank-d)','保留':'var(--text-muted)'};
+  let distHTML = '';
+  ['S','A','B','C','D','保留'].forEach(r => {
+    const pct = (rankCounts[r]/instructors.length*100).toFixed(0);
+    distHTML += `
+      <div class="rank-dist-row">
+        <div class="rank-dist-label"><div class="rank-badge-sm rank-${r}" style="${r==='保留'?'font-size:9px;width:32px;background:rgba(139,143,166,0.15);color:var(--text-muted);':''}">${r}</div></div>
+        <div class="rank-dist-bar">
+          <div class="rank-dist-fill" style="width:${Math.max(pct,4)}%;background:${rankColors[r]};">${rankCounts[r]}</div>
+        </div>
+        <div class="rank-dist-count">${pct}%</div>
+      </div>
+    `;
+  });
+  document.getElementById('rankDistribution').innerHTML = distHTML;
+
+  // Trend Chart
+  const trendCtx = document.getElementById('trendChart').getContext('2d');
+  if (trendChart) trendChart.destroy();
+  trendChart = new Chart(trendCtx, {
+    type: 'line',
+    data: {
+      labels: ['10月','11月','12月','1月','2月','3月'],
+      datasets: [{
+        label: '全体平均',
+        data: [3.85, 3.92, 4.01, 4.08, 4.12, parseFloat(totalAvg)],
+        borderColor: '#3b6de6',
+        backgroundColor: 'rgba(59,109,230,0.08)',
+        fill: true,
+        tension: 0.35,
+        pointRadius: 4,
+        pointBackgroundColor: '#3b6de6',
+        borderWidth: 2
+      }]
+    },
+    options: chartOptions('スコア')
+  });
+
+  // Category Chart
+  const catCtx = document.getElementById('categoryChart').getContext('2d');
+  if (categoryChart) categoryChart.destroy();
+  const catLabels = ['Q1 分かりやすさ','Q2 ペース','Q3 質問対応','Q4 意欲向上','Q5 時間管理','Q6 総合'];
+  const catAvgs = ['q1','q2','q3','q4','q5','q6'].map(q =>
+    +(instructors.reduce((a,i)=>a+i.scores[q],0)/instructors.length).toFixed(2)
+  );
+  categoryChart = new Chart(catCtx, {
+    type: 'bar',
+    data: {
+      labels: catLabels,
+      datasets: [{
+        data: catAvgs,
+        backgroundColor: catAvgs.map(v => v >= 4.0 ? 'rgba(26,154,110,0.5)' : v >= 3.5 ? 'rgba(59,109,230,0.5)' : 'rgba(208,98,16,0.5)'),
+        borderRadius: 6,
+        borderSkipped: false,
+        barThickness: 32
+      }]
+    },
+    options: {
+      ...chartOptions('スコア'),
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { min: 0, max: 5, ticks: { color: '#8b8fa6', font: { size: 11 } }, grid: { color: 'rgba(0,0,0,0.06)' } },
+        x: { ticks: { color: '#555972', font: { size: 10 } }, grid: { display: false } }
+      }
+    }
+  });
+
+  // Subject Chart
+  const subjCtx = document.getElementById('subjectChart').getContext('2d');
+  if (subjectChart) subjectChart.destroy();
+  const subjects = ['英語R','英語L','数学1A','数学2BC','現代文','古文','漢文','日本史','世界史','地理','公共','情報','理科基礎'];
+  const subjAvgs = subjects.map(subj => {
+    const matching = instructors.filter(i => i.subjects.includes(subj));
+    if (!matching.length) return 0;
+    return +(matching.reduce((a,i)=>a+i.avg,0)/matching.length).toFixed(2);
+  });
+  subjectChart = new Chart(subjCtx, {
+    type: 'bar',
+    data: {
+      labels: subjects,
+      datasets: [{
+        data: subjAvgs,
+        backgroundColor: 'rgba(124,92,191,0.4)',
+        borderRadius: 4,
+        borderSkipped: false,
+        barThickness: 18
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { min: 0, max: 5, ticks: { color: '#8b8fa6', font: { size: 11 } }, grid: { color: 'rgba(0,0,0,0.06)' } },
+        y: { ticks: { color: '#555972', font: { size: 11 } }, grid: { display: false } }
+      },
+      responsive: true, maintainAspectRatio: false
+    }
+  });
+}
+
+function chartOptions(yLabel) {
+  return {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: '#ffffff', titleColor: '#1a1d2e', bodyColor: '#555972',
+        borderColor: '#dfe1e8', borderWidth: 1, cornerRadius: 8, padding: 10,
+        titleFont: { family: "'Noto Sans JP'" }, bodyFont: { family: "'IBM Plex Mono'" }
+      }
+    },
+    scales: {
+      y: { min: 3.0, max: 5.0, ticks: { color: '#8b8fa6', stepSize: 0.5, font: { size: 11 } }, grid: { color: 'rgba(0,0,0,0.06)' } },
+      x: { ticks: { color: '#555972', font: { size: 11 } }, grid: { display: false } }
+    }
+  };
+}
+
+// ==================== INSTRUCTOR TABLE ====================
+function renderInstructorTable() {
+  const rankFilter = document.getElementById('filterRank').value;
+  const subjFilter = document.getElementById('filterSubject').value;
+  const search = document.getElementById('searchInput').value.toLowerCase();
+
+  let filtered = instructors.filter(i => {
+    if (rankFilter !== 'all') {
+      if (rankFilter === 'pending') { if (i.rank !== '保留') return false; }
+      else if (i.rank !== rankFilter) return false;
+    }
+    if (subjFilter !== 'all' && !i.subjects.includes(subjFilter)) return false;
+    if (search && !i.name.toLowerCase().includes(search)) return false;
+    return true;
+  });
+
+  filtered.sort((a,b) => b.avg - a.avg);
+
+  const tbody = document.getElementById('instructorTableBody');
+  tbody.innerHTML = filtered.map(i => {
+    const trendStr = i.trend !== null
+      ? `<span class="trend-indicator ${i.trend >= 0 ? 'stat-up' : 'stat-down'}">${i.trend >= 0 ? '▲' : '▼'} ${Math.abs(i.trend).toFixed(2)}</span>`
+      : '<span style="color:var(--text-muted);font-size:11px;">—</span>';
+    const rankHTML = i.rank === '保留'
+      ? '<span class="pending-badge">判定保留</span>'
+      : `<span class="rank-badge-sm rank-${i.rank}">${i.rank}</span>`;
+    const initials = i.name.charAt(0);
+    const scoreCell = (val) => `<span style="font-family:'IBM Plex Mono';color:${val >= 4.0 ? 'var(--accent-green)' : val >= 3.5 ? 'var(--accent-blue)' : val >= 3.0 ? 'var(--accent-amber)' : 'var(--accent-red)'};">${val.toFixed(1)}</span>`;
+
+    return `<tr onclick="openDetail(${i.id})">
+      <td><div class="instructor-name"><div class="instructor-avatar" style="background:${i.color};">${initials}</div>${i.name}</div></td>
+      <td>${i.subjects.map(s=>`<span class="subject-tag">${s}</span>`).join('')}</td>
+      <td>${rankHTML}</td>
+      <td><span style="font-family:'IBM Plex Mono';font-weight:700;font-size:15px;color:${getRankColor(i.rank)};">${i.avg.toFixed(2)}</span></td>
+      <td style="font-family:'IBM Plex Mono';">${i.responses}</td>
+      <td>${trendStr}</td>
+      <td>${scoreCell(i.scores.q1)}</td>
+      <td>${scoreCell(i.scores.q2)}</td>
+      <td>${scoreCell(i.scores.q3)}</td>
+      <td>${scoreCell(i.scores.q4)}</td>
+      <td>${scoreCell(i.scores.q5)}</td>
+      <td>${scoreCell(i.scores.q6)}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ==================== DETAIL PANEL ====================
+function openDetail(id) {
+  const ins = instructors.find(i => i.id === id);
+  if (!ins) return;
+
+  document.getElementById('detailAvatar').style.background = ins.color;
+  document.getElementById('detailAvatar').textContent = ins.name.charAt(0);
+  document.getElementById('detailName').textContent = ins.name;
+  document.getElementById('detailSubjects').textContent = ins.subjects.join(' / ');
+
+  const rankHTML = ins.rank === '保留'
+    ? '<span class="pending-badge">判定保留</span>'
+    : `<span class="rank-badge rank-${ins.rank}" style="width:48px;height:48px;font-size:20px;">${ins.rank}</span>`;
+
+  document.getElementById('detailScoreGrid').innerHTML = `
+    <div class="detail-score-item" style="text-align:center;">
+      <div class="detail-score-label">ランク</div>
+      <div style="margin-top:4px;">${rankHTML}</div>
+    </div>
+    <div class="detail-score-item">
+      <div class="detail-score-label">平均スコア</div>
+      <div class="detail-score-value" style="color:${getRankColor(ins.rank)};">${ins.avg.toFixed(2)}</div>
+    </div>
+    <div class="detail-score-item">
+      <div class="detail-score-label">今月回答数</div>
+      <div class="detail-score-value">${ins.responses}</div>
+    </div>
+    <div class="detail-score-item">
+      <div class="detail-score-label">前月比</div>
+      <div class="detail-score-value ${ins.trend !== null ? (ins.trend >= 0 ? 'stat-up' : 'stat-down') : ''}">${ins.trend !== null ? (ins.trend >= 0 ? '+' : '') + ins.trend.toFixed(2) : '—'}</div>
+    </div>
+  `;
+
+  // Radar Chart
+  const rCtx = document.getElementById('detailRadarChart').getContext('2d');
+  if (detailRadarChart) detailRadarChart.destroy();
+  detailRadarChart = new Chart(rCtx, {
+    type: 'radar',
+    data: {
+      labels: ['分かりやすさ','ペース','質問対応','意欲向上','時間管理','総合'],
+      datasets: [{
+        data: [ins.scores.q1,ins.scores.q2,ins.scores.q3,ins.scores.q4,ins.scores.q5,ins.scores.q6],
+        backgroundColor: 'rgba(59,109,230,0.1)',
+        borderColor: '#3b6de6',
+        borderWidth: 2,
+        pointBackgroundColor: '#3b6de6',
+        pointRadius: 4
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        r: {
+          min: 0, max: 5,
+          ticks: { stepSize: 1, color: '#8b8fa6', backdropColor: '#ffffff', font: { size: 10 } },
+          grid: { color: 'rgba(0,0,0,0.08)' },
+          pointLabels: { color: '#555972', font: { size: 11, family: "'Noto Sans JP'" } },
+          angleLines: { color: 'rgba(0,0,0,0.05)' }
+        }
+      }
+    }
+  });
+
+  // Comments
+  document.getElementById('detailComments').innerHTML = (ins.comments || []).map(c => `
+    <div class="comment-card">
+      ${c.text}
+      <div class="comment-meta"><span>${c.student}</span><span>${c.date}</span></div>
+    </div>
+  `).join('') || '<div style="font-size:13px;color:var(--text-muted);">コメントなし</div>';
+
+  // Actions
+  let actions = '';
+  if (ins.rank === 'S') {
+    actions = '<div class="action-card action-reward"><strong>🏆 報酬引き上げ検討</strong><br>エース講師として優先アサイン＋報酬改定の対象です。</div>';
+  } else if (ins.rank === 'A') {
+    actions = '<div class="action-card action-reward"><strong>✨ Sランク到達支援</strong><br>弱点項目の強化フィードバックを実施し、次月Sランク到達を目指します。</div>';
+  } else if (ins.rank === 'B') {
+    const weakest = Object.entries(ins.scores).sort((a,b)=>a[1]-b[1])[0];
+    const qNames = {q1:'分かりやすさ',q2:'ペース',q3:'質問対応',q4:'意欲向上',q5:'時間管理',q6:'総合'};
+    actions = `<div class="action-card" style="background:var(--accent-blue-dim);border-color:rgba(59,109,230,0.3);color:var(--accent-blue);"><strong>📘 重点改善項目：${qNames[weakest[0]]}</strong><br>スコア ${weakest[1].toFixed(1)} → 改善施策を提案し、次月A以上を目標に設定。</div>`;
+  } else if (ins.rank === 'C') {
+    actions = '<div class="action-card action-improve"><strong>⚠️ 改善面談の実施</strong><br>1ヶ月の猶予期間を設け、具体的改善計画を策定してください。</div>';
+  } else if (ins.rank === 'D') {
+    actions = '<div class="action-card" style="background:var(--accent-red-dim);border-color:rgba(217,53,53,0.3);color:var(--accent-red);"><strong>🚨 即時面談・研修</strong><br>速やかに面談を実施し、研修プログラムへの参加を検討してください。</div>';
+  } else {
+    actions = '<div style="font-size:13px;color:var(--text-muted);">回答数が5件未満のため判定保留中。データ蓄積後にランクが確定します。</div>';
+  }
+  document.getElementById('detailActions').innerHTML = actions;
+
+  document.getElementById('detailPanel').classList.add('open');
+  document.getElementById('detailOverlay').classList.add('open');
+}
+
+function closeDetail() {
+  document.getElementById('detailPanel').classList.remove('open');
+  document.getElementById('detailOverlay').classList.remove('open');
+}
+
+// ==================== EXPORT CSV ====================
+function exportCSV() {
+  const headers = ['講師名','担当科目','ランク','平均スコア','回答数','前月比','Q1','Q2','Q3','Q4','Q5','Q6'];
+  const rows = instructors.map(i => [
+    i.name, i.subjects.join('/'), i.rank, i.avg.toFixed(2), i.responses,
+    i.trend !== null ? i.trend.toFixed(2) : '',
+    i.scores.q1, i.scores.q2, i.scores.q3, i.scores.q4, i.scores.q5, i.scores.q6
+  ]);
+  const bom = '\uFEFF';
+  const csv = bom + [headers, ...rows].map(r => r.join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `platon_instructor_assessment_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click(); URL.revokeObjectURL(url);
+}
+
+// ==================== INIT ====================
+document.getElementById('currentDate').textContent = new Date().toLocaleDateString('ja-JP', { year:'numeric', month:'long', day:'numeric' });
+
+// Scale button interaction
+document.querySelectorAll('.scale-row').forEach(row => {
+  row.querySelectorAll('.scale-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      row.querySelectorAll('.scale-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+    });
+  });
+});
+</script>
+</body>
+</html>
